@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shadowing Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f5f3ee;
+      --surface:   #faf9f6;
+      --ink:       #1a1814;
+      --muted:     #6b6760;
+      --faint:     #b8b5b0;
+      --border:    #e0ded9;
+      --accent:    #1a6bc4;
+      --acc-bg:    #e8f0fb;
+      --danger:    #c0392b;
+      --dan-bg:    #fdf0ee;
+      --radius:    8px;
+      --mono:      'Courier New', monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:      #1a1a1a;
+        --surface: #222222;
+        --ink:     #eeece8;
+        --muted:   #a0a09a;
+        --faint:   #55534f;
+        --border:  #333330;
+        --acc-bg:  #1a2a3a;
+        --dan-bg:  #2a1a1a;
+      }
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--acc-bg);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-dot svg { width: 14px; height: 14px; }
+
+    header h1 { font-size: 16px; font-weight: 600; }
+    header p  { font-size: 12px; color: var(--muted); margin-left: auto; }
+
+    /* ── Layout ── */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px;
+      gap: 20px;
+    }
+
+    @media (max-width: 720px) {
+      main { grid-template-columns: 1fr; padding: 16px; }
+    }
+
+    /* ── Panels ── */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    /* ── Textarea ── */
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      resize: vertical;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.7;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: var(--faint); font-style: italic; font-size: 12px; font-family: system-ui; }
+
+    /* ── Controls ── */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .ctrl { display: flex; flex-direction: column; gap: 5px; }
+    .ctrl label { font-size: 11px; color: var(--muted); }
+
+    select, input[type="number"] {
+      font-family: system-ui;
+      font-size: 13px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 10px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+    select:focus, input:focus { border-color: var(--accent); }
+    input[type="number"] { -moz-appearance: textfield; }
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      width: 100%; padding: 11px;
+      background: var(--ink); color: var(--surface);
+      border: none; border-radius: var(--radius);
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      padding: 9px 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--ink);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-secondary:hover { background: var(--bg); }
+
+    .btn-link {
+      background: none; border: none;
+      font-size: 11px; color: var(--muted);
+      cursor: pointer; text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 4px;
+    }
+    .btn-link:hover { color: var(--ink); }
+
+    .counter { font-size: 11px; color: var(--faint); text-align: right; }
+
+    /* ── Right panel states ── */
+    .panel-right { background: var(--bg); }
+
+    .state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 10px; }
+    .hidden { display: none !important; }
+
+    /* Empty */
+    .empty-icon {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .state p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* Loading */
+    .wave { display: flex; align-items: center; gap: 3px; height: 36px; }
+    .wave span {
+      width: 4px; background: var(--accent); border-radius: 2px;
+      animation: wv 1s ease-in-out infinite;
+    }
+    .wave span:nth-child(1){height:8px;animation-delay:0s}
+    .wave span:nth-child(2){height:22px;animation-delay:.1s}
+    .wave span:nth-child(3){height:32px;animation-delay:.2s}
+    .wave span:nth-child(4){height:16px;animation-delay:.3s}
+    .wave span:nth-child(5){height:28px;animation-delay:.4s}
+    .wave span:nth-child(6){height:12px;animation-delay:.5s}
+    @keyframes wv {
+      0%,100% { transform: scaleY(1); opacity: .5; }
+      50%      { transform: scaleY(.3); opacity: 1; }
+    }
+    .loading-title { font-size: 13px; font-weight: 600; }
+    .loading-sub   { font-size: 11px; color: var(--muted); }
+
+    .progress-bar {
+      width: 80%; height: 3px;
+      background: var(--border); border-radius: 2px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: var(--accent);
+      border-radius: 2px; transition: width 0.3s ease;
+    }
+
+    /* Result */
+    .result-inner { flex: 1; display: flex; flex-direction: column; gap: 14px; width: 100%; }
+    .phrase-list  { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; max-height: 200px; }
+
+    .pcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 12px;
+      display: flex; align-items: center; gap: 10px;
+      transition: border-color 0.15s;
+    }
+    .pcard.active { border-color: var(--accent); background: var(--acc-bg); }
+    .pcard.done   { opacity: 0.45; }
+    .pcard-num    { font-size: 11px; color: var(--muted); min-width: 18px; text-align: center; }
+    .pcard-text   { font-size: 13px; flex: 1; line-height: 1.4; }
+    .pcard-rep    { font-size: 11px; color: var(--muted); }
+
+    .now-playing {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+    .np-label  { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); margin-bottom: 4px; }
+    .np-phrase { font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .np-meta   { font-size: 11px; color: var(--muted); }
+
+    .rep-dots { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+    .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      border: 1px solid var(--border); background: transparent;
+      transition: background 0.2s;
+    }
+    .dot.done   { background: var(--accent); border-color: var(--accent); }
+    .dot.active { background: var(--ink); border-color: var(--ink); animation: dp .8s ease-in-out infinite; }
+    @keyframes dp { 0%,100%{transform:scale(1)} 50%{transform:scale(1.35)} }
+
+    .btn-row { display: flex; gap: 8px; }
+    .btn-play {
+      flex: 1; padding: 10px;
+      background: var(--ink); color: var(--surface);
+      border: none; border-radius: var(--radius);
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: opacity 0.15s;
+    }
+    .btn-play:hover { opacity: 0.8; }
+    .btn-play:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Error */
+    .error-badge {
+      font-size: 11px; padding: 3px 10px;
+      border-radius: var(--radius);
+      background: var(--dan-bg); color: var(--danger);
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 12px 24px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--faint);
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-dot">
+    <svg viewBox="0 0 14 14" fill="none">
+      <circle cx="7" cy="7" r="3" fill="#1a6bc4"/>
+      <circle cx="7" cy="7" r="5.5" stroke="#1a6bc4" stroke-width="1" fill="none" opacity="0.4"/>
+    </svg>
+  </div>
+  <h1>Shadowing Studio</h1>
+  <p>Web Speech API · sin instalación</p>
+</header>
+
+<main>
+
+  <!-- LEFT -->
+  <div class="panel">
+    <span class="panel-label">Tus frases</span>
+
+    <textarea id="phraseInput"
+      placeholder="Escribe una frase por línea...&#10;&#10;The quick brown fox&#10;Je voudrais un café&#10;Merhaba, nasılsın?"></textarea>
+
+    <span class="counter" id="counter">0 frases</span>
+
+    <div class="grid2">
+      <div class="ctrl">
+        <label for="langSel">Idioma</label>
+        <select id="langSel">
+          <!-- Europa Occidental -->
+          <option value="es-ES">🇪🇸 Español (España)</option>
+          <option value="es-MX">🇲🇽 Español (México)</option>
+          <option value="en-US">🇺🇸 English (US)</option>
+          <option value="en-GB">🇬🇧 English (UK)</option>
+          <option value="fr-FR">🇫🇷 Français</option>
+          <option value="de-DE">🇩🇪 Deutsch</option>
+          <option value="it-IT">🇮🇹 Italiano</option>
+          <option value="pt-PT">🇵🇹 Português (Portugal)</option>
+          <option value="pt-BR">🇧🇷 Português (Brasil)</option>
+          <option value="nl-NL">🇳🇱 Nederlands</option>
+          <option value="ca-ES">🏴 Català</option>
+          <!-- Europa del Norte -->
+          <option value="sv-SE">🇸🇪 Svenska</option>
+          <option value="nb-NO">🇳🇴 Norsk</option>
+          <option value="da-DK">🇩🇰 Dansk</option>
+          <option value="fi-FI">🇫🇮 Suomi</option>
+          <!-- Europa del Este / Centro -->
+          <option value="pl-PL">🇵🇱 Polski</option>
+          <option value="cs-CZ">🇨🇿 Čeština</option>
+          <option value="sk-SK">🇸🇰 Slovenčina</option>
+          <option value="ro-RO">🇷🇴 Română</option>
+          <option value="hu-HU">🇭🇺 Magyar</option>
+          <option value="hr-HR">🇭🇷 Hrvatski</option>
+          <option value="uk-UA">🇺🇦 Українська</option>
+          <option value="ru-RU">🇷🇺 Русский</option>
+          <option value="el-GR">🇬🇷 Ελληνικά</option>
+          <!-- Oriente Medio / Asia -->
+          <option value="tr-TR">🇹🇷 Türkçe</option>
+          <option value="ar-SA">🇸🇦 العربية</option>
+          <option value="he-IL">🇮🇱 עברית</option>
+          <option value="fa-IR">🇮🇷 فارسی</option>
+          <option value="hi-IN">🇮🇳 हिन्दी</option>
+          <option value="bn-BD">🇧🇩 বাংলা</option>
+          <option value="ur-PK">🇵🇰 اردو</option>
+          <option value="ja-JP">🇯🇵 日本語</option>
+          <option value="ko-KR">🇰🇷 한국어</option>
+          <option value="zh-CN">🇨🇳 中文 (简体)</option>
+          <option value="zh-TW">🇹🇼 中文 (繁體)</option>
+          <option value="th-TH">🇹🇭 ภาษาไทย</option>
+          <option value="vi-VN">🇻🇳 Tiếng Việt</option>
+          <option value="id-ID">🇮🇩 Bahasa Indonesia</option>
+          <option value="ms-MY">🇲🇾 Bahasa Melayu</option>
+          <!-- África -->
+          <option value="sw-KE">🇰🇪 Kiswahili</option>
+          <option value="af-ZA">🇿🇦 Afrikaans</option>
+        </select>
+      </div>
+
+      <div class="ctrl">
+        <label for="voiceSel">Voz</label>
+        <select id="voiceSel"><option>Cargando…</option></select>
+      </div>
+
+      <div class="ctrl">
+        <label for="repsIn">Repeticiones</label>
+        <input type="number" id="repsIn" value="5" min="1" max="20" />
+      </div>
+
+      <div class="ctrl">
+        <label for="pauseIn">Pausa (seg)</label>
+        <input type="number" id="pauseIn" value="3" min="1" max="10" />
+      </div>
+    </div>
+
+    <button class="btn-primary" id="genBtn">
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="currentColor"><polygon points="1,0.5 10,5.5 1,10.5"/></svg>
+      Iniciar sesión de shadowing
+    </button>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="panel panel-right">
+
+    <!-- Empty -->
+    <div class="state" id="emptyState">
+      <div class="empty-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <circle cx="11" cy="11" r="4" stroke="#b8b5b0" stroke-width="1.3"/>
+          <circle cx="11" cy="11" r="8" stroke="#b8b5b0" stroke-width="1" opacity=".5"/>
+          <line x1="11" y1="1" x2="11" y2="21" stroke="#b8b5b0" stroke-width="1"/>
+          <line x1="1"  y1="11" x2="21" y2="11" stroke="#b8b5b0" stroke-width="1"/>
+        </svg>
+      </div>
+      <p>Escribe tus frases y pulsa<br/><strong>Iniciar sesión</strong> para comenzar.</p>
+    </div>
+
+    <!-- Loading -->
+    <div class="state hidden" id="loadingState">
+      <div class="wave">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+      <p class="loading-title" id="loadingMsg">Preparando sesión…</p>
+      <p class="loading-sub"  id="loadingSub"></p>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="result-inner hidden" id="resultState">
+      <span class="panel-label">Sesión activa</span>
+
+      <div class="phrase-list" id="phraseList"></div>
+
+      <div class="now-playing">
+        <p class="np-label">Reproduciendo ahora</p>
+        <p class="np-phrase" id="npPhrase">—</p>
+        <p class="np-meta"   id="npMeta"></p>
+        <div class="rep-dots" id="repDots"></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-play" id="playBtn">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="currentColor"><polygon points="1,0.5 10,5.5 1,10.5"/></svg>
+          Reproducir
+        </button>
+        <button class="btn-secondary" id="stopBtn">Detener</button>
+      </div>
+      <button class="btn-link" id="resetBtn">← Nueva sesión</button>
+    </div>
+
+    <!-- Error -->
+    <div class="state hidden" id="errorState">
+      <span class="error-badge">Error</span>
+      <p id="errorText">Tu navegador no soporta Web Speech API.<br/>Prueba con Chrome o Edge.</p>
+      <button class="btn-secondary" id="retryBtn">Reintentar</button>
+    </div>
+
+  </div>
+</main>
+
+<footer>Shadowing Studio · Web Speech API · Funciona offline · Abre este archivo en Chrome o Edge</footer>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const phraseInput  = $('phraseInput');
+  const langSel      = $('langSel');
+  const voiceSel     = $('voiceSel');
+  const repsIn       = $('repsIn');
+  const pauseIn      = $('pauseIn');
+  const genBtn       = $('genBtn');
+  const counter      = $('counter');
+  const loadingMsg   = $('loadingMsg');
+  const loadingSub   = $('loadingSub');
+  const progressFill = $('progressFill');
+  const phraseList   = $('phraseList');
+  const npPhrase     = $('npPhrase');
+  const npMeta       = $('npMeta');
+  const repDots      = $('repDots');
+  const playBtn      = $('playBtn');
+  const stopBtn      = $('stopBtn');
+  const resetBtn     = $('resetBtn');
+  const retryBtn     = $('retryBtn');
+  const errorText    = $('errorText');
+
+  const synth = window.speechSynthesis;
+  let voices = [], sessionPhrases = [];
+  let reps = 5, pauseSec = 3;
+  let isPlaying = false, stopRequested = false;
+
+  /* ── Estado ── */
+  function showState(s) {
+    ['empty','loading','result','error'].forEach(n => {
+      const el = $(n + 'State');
+      if (el) el.classList.add('hidden');
+    });
+    const target = $(s + 'State');
+    if (target) target.classList.remove('hidden');
+  }
+
+  /* ── Frases ── */
+  function parsePhrases() {
+    return phraseInput.value.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+  }
+
+  function updateCounter() {
+    const n = parsePhrases().length;
+    counter.textContent = n === 0 ? '0 frases' : n === 1 ? '1 frase' : `${n} frases`;
+  }
+
+  /* ── Voces ── */
+  function loadVoices() {
+    voices = synth.getVoices();
+    filterVoices(langSel.value);
+  }
+
+  function filterVoices(lang) {
+    const code = lang.split('-')[0];
+    const filtered = voices.filter(v => v.lang.startsWith(code));
+    voiceSel.innerHTML = '';
+    if (!filtered.length) {
+      voiceSel.innerHTML = '<option value="">Voz del sistema</option>';
+      return;
+    }
+    filtered.forEach(v => {
+      const o = document.createElement('option');
+      o.value = v.name;
+      o.textContent = v.name.replace(/Microsoft|Google|Apple/g, '').trim() + (v.localService ? ' ●' : '');
+      voiceSel.appendChild(o);
+    });
+  }
+
+  function getVoice() {
+    return voices.find(v => v.name === voiceSel.value) || null;
+  }
+
+  /* ── Audio ── */
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  function speak(text, lang, voice) {
+    return new Promise((resolve, reject) => {
+      if (stopRequested) { resolve(); return; }
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.lang = lang;
+      if (voice) utt.voice = voice;
+      utt.rate = 0.9;
+      utt.onend  = () => resolve();
+      utt.onerror = e => { if (e.error !== 'interrupted') reject(e); else resolve(); };
+      synth.speak(utt);
+    });
+  }
+
+  /* ── UI helpers ── */
+  function buildDots() {
+    repDots.innerHTML = '';
+    for (let i = 0; i < reps; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot'; d.id = `dot_${i}`;
+      repDots.appendChild(d);
+    }
+  }
+
+  function updateDots(cur) {
+    for (let i = 0; i < reps; i++) {
+      const d = $(`dot_${i}`);
+      if (!d) continue;
+      d.className = 'dot';
+      if (i < cur) d.classList.add('done');
+      else if (i === cur) d.classList.add('active');
+    }
+  }
+
+  function buildCards(phrases) {
+    phraseList.innerHTML = '';
+    phrases.forEach((p, i) => {
+      const c = document.createElement('div');
+      c.className = 'pcard'; c.id = `pc_${i}`;
+      c.innerHTML = `
+        <span class="pcard-num">${i + 1}</span>
+        <span class="pcard-text">${p}</span>
+        <span class="pcard-rep" id="pr_${i}">×${reps}</span>`;
+      phraseList.appendChild(c);
+    });
+  }
+
+  function updateCards(idx) {
+    document.querySelectorAll('.pcard').forEach((c, i) => {
+      c.className = 'pcard';
+      if (i < idx) c.classList.add('done');
+      if (i === idx) c.classList.add('active');
+    });
+  }
+
+  /* ── Sesión ── */
+  async function runSession(phrases, lang, voice) {
+    isPlaying = true; stopRequested = false;
+    const total = phrases.length * reps;
+    let done = 0;
+
+    showState('result');
+    buildCards(phrases);
+    buildDots();
+
+    for (let pi = 0; pi < phrases.length; pi++) {
+      if (stopRequested) break;
+      updateCards(pi);
+      npPhrase.textContent = phrases[pi];
+
+      for (let ri = 0; ri < reps; ri++) {
+        if (stopRequested) break;
+        updateDots(ri);
+        npMeta.textContent = `Frase ${pi + 1} de ${phrases.length}  ·  Rep. ${ri + 1} de ${reps}`;
+        const el = $(`pr_${pi}`);
+        if (el) el.textContent = `${ri + 1}/${reps}`;
+
+        await speak(phrases[pi], lang, voice);
+        done++;
+        progressFill.style.width = Math.round((done / total) * 100) + '%';
+
+        if (ri < reps - 1) {
+          npMeta.textContent = `⏸ Pausa ${pauseSec}s…`;
+          await sleep(pauseSec * 1000);
+        }
+      }
+
+      if (!stopRequested && pi < phrases.length - 1) {
+        npMeta.textContent = '⏸ Siguiente frase…';
+        await sleep(1200);
+      }
+    }
+
+    isPlaying = false;
+    if (!stopRequested) {
+      npPhrase.textContent = '¡Sesión completada!';
+      npMeta.textContent = `${phrases.length} frase${phrases.length > 1 ? 's' : ''} · ${phrases.length * reps} repeticiones`;
+      updateDots(reps);
+      updateCards(phrases.length);
+      playBtn.disabled = false;
+      playBtn.innerHTML = `<svg width="11" height="11" viewBox="0 0 11 11" fill="currentColor"><polygon points="1,0.5 10,5.5 1,10.5"/></svg> Repetir sesión`;
+    }
+  }
+
+  async function startSession() {
+    const phrases = parsePhrases();
+    if (!phrases.length) {
+      errorText.textContent = 'Escribe al menos una frase antes de iniciar.';
+      showState('error'); return;
+    }
+    if (!synth) {
+      errorText.textContent = 'Tu navegador no soporta Web Speech API. Usa Chrome o Edge.';
+      showState('error'); return;
+    }
+
+    reps      = Math.max(1, parseInt(repsIn.value)  || 5);
+    pauseSec  = Math.max(1, parseInt(pauseIn.value) || 3);
+    sessionPhrases = phrases;
+
+    const lang  = langSel.value;
+    const voice = getVoice();
+
+    showState('loading');
+    loadingMsg.textContent = 'Preparando sesión de shadowing…';
+    loadingSub.textContent = `${phrases.length} frase${phrases.length > 1 ? 's' : ''} · ${reps} repeticiones · ${pauseSec}s pausa`;
+    progressFill.style.width = '15%';
+    await sleep(600);
+    progressFill.style.width = '60%';
+    await sleep(400);
+    progressFill.style.width = '100%';
+    await sleep(200);
+
+    await runSession(phrases, lang, voice);
+  }
+
+  /* ── Eventos ── */
+  genBtn.addEventListener('click', startSession);
+
+  playBtn.addEventListener('click', async () => {
+    if (isPlaying) return;
+    buildDots();
+    progressFill.style.width = '0%';
+    playBtn.disabled = true;
+    await runSession(sessionPhrases, langSel.value, getVoice());
+  });
+
+  stopBtn.addEventListener('click', () => {
+    stopRequested = true;
+    synth.cancel();
+    isPlaying = false;
+    npMeta.textContent = 'Detenido.';
+    playBtn.disabled = false;
+    playBtn.innerHTML = `<svg width="11" height="11" viewBox="0 0 11 11" fill="currentColor"><polygon points="1,0.5 10,5.5 1,10.5"/></svg> Continuar`;
+  });
+
+  resetBtn.addEventListener('click', () => {
+    synth.cancel();
+    isPlaying = false;
+    stopRequested = true;
+    progressFill.style.width = '0%';
+    showState('empty');
+  });
+
+  retryBtn.addEventListener('click', () => showState('empty'));
+
+  phraseInput.addEventListener('input', updateCounter);
+  phraseInput.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') startSession();
+  });
+
+  langSel.addEventListener('change', () => filterVoices(langSel.value));
+
+  if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices;
+  loadVoices();
+  setTimeout(loadVoices, 600);
+  updateCounter();
+</script>
+</body>
+</html>
